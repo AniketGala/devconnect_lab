@@ -1,0 +1,11 @@
+package com.devconnect.DevConnect.controller;
+import com.devconnect.DevConnect.dto.developer.*;import com.devconnect.DevConnect.service.DeveloperService;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/v1/developers") public class DeveloperController {
+ private final DeveloperService service;public DeveloperController(DeveloperService s){service=s;}
+ @GetMapping public List<DeveloperResponse> all(){return service.getAllDevelopers();}
+ @GetMapping("/{id}") public ResponseEntity<DeveloperResponse> one(@PathVariable Long id){return service.getDeveloperById(id).map(ResponseEntity::ok).orElseGet(()->ResponseEntity.notFound().build());}
+ @GetMapping("/search") public List<DeveloperResponse> search(@RequestParam String skill){return service.getDeveloperBySkill(skill);}
+ @PostMapping public ResponseEntity<?> create(@RequestBody DeveloperRequest r){try{return ResponseEntity.status(HttpStatus.CREATED).body(service.createDeveloper(r));}catch(IllegalStateException e){return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error",e.getMessage()));}catch(IllegalArgumentException e){return ResponseEntity.badRequest().body(Map.of("error",e.getMessage()));}}
+ @PutMapping("/{id}") public ResponseEntity<?> put(@PathVariable Long id,@RequestBody DeveloperRequest r){try{return service.replaceDeveloper(id,r).<ResponseEntity<?>>map(ResponseEntity::ok).orElseGet(()->ResponseEntity.notFound().build());}catch(IllegalStateException e){return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error",e.getMessage()));}catch(IllegalArgumentException e){return ResponseEntity.badRequest().body(Map.of("error",e.getMessage()));}}
+ @PatchMapping("/{id}") public ResponseEntity<?> patch(@PathVariable Long id,@RequestBody Map<String,Object> r){try{return service.updateDeveloper(id,r).<ResponseEntity<?>>map(ResponseEntity::ok).orElseGet(()->ResponseEntity.notFound().build());}catch(IllegalStateException e){return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error",e.getMessage()));}catch(IllegalArgumentException e){return ResponseEntity.badRequest().body(Map.of("error",e.getMessage()));}}
+}
